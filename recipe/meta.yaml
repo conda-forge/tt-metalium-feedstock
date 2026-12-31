@@ -30,6 +30,7 @@ requirements:
     - setuptools-scm
     - numactl
     - libhwloc
+    - libexpat  # linked by the bundled SFPI riscv-tt-elf-gdb
     - mpc
     - numpy
     - loguru
