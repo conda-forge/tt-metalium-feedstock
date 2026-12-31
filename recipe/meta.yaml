@@ -45,6 +45,7 @@ requirements:
     - __glibc >=2.35  # [linux]
     - numactl
     - libhwloc
+    - libexpat  # no run_exports; needed by the bundled SFPI riscv-tt-elf-gdb
     - libzlib
     - mpfr
     - gmp
