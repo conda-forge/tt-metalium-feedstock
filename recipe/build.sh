@@ -18,6 +18,7 @@ cmake \
   -B $SRC_DIR/build \
   -DCMAKE_BUILD_TYPE=Release \
   -DENABLE_DISTRIBUTED=OFF \
+  -DTT_BUILD_TRACY_WASM_VIEWER=OFF \
   -DCMAKE_SKIP_INSTALL_RPATH=ON
 
 cmake --build $SRC_DIR/build --parallel $NUM_PROCS
