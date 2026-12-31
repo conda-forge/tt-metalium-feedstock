@@ -40,6 +40,9 @@ requirements:
 
   run:
     - python
+    # The bundled prebuilt SFPI compiler (gcc, cc1plus, ...) needs _dl_find_object
+    # from GLIBC_2.35; there is no 2.35 sysroot, so build against 2.34 and pin here.
+    - __glibc >=2.35  # [linux]
     - numactl
     - libhwloc
     - libzlib
@@ -56,6 +59,7 @@ requirements:
     - pandas
     - seaborn
     - ml_dtypes
+    - pydantic  # tt-run entry point (ttnn/distributed/ttrun.py)
 
 test:
   commands:
