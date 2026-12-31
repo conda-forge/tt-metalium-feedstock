@@ -1,5 +1,5 @@
 {% set name = "tt-metalium" %}
-{% set version = "0.59.0" %}
+{% set version = "0.85.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/tenstorrent/tt-metal/releases/download/v{{ version.replace(".rc", "-rc") }}/tt-metalium.tar.gz
-  sha256: 261c35209bc28e445913a806afe5b9ba0729f3ced7532cb6f68177dd20b68711
+  sha256: e7d022291c33a5a777e7dcf310b393362b44a5a1b270a0c1772dce55e884a936
 
 build:
   number: 0
@@ -26,9 +26,11 @@ requirements:
     - python
     - pip
     - wheel
-    - setuptools
+    - setuptools <81  # setup.py uses Extension as a dict key; pyproject pins 80.10.2
+    - setuptools-scm
     - numactl
     - libhwloc
+    - libexpat  # linked by the bundled SFPI riscv-tt-elf-gdb
     - mpc
     - numpy
     - loguru
@@ -38,8 +40,12 @@ requirements:
 
   run:
     - python
+    # The bundled prebuilt SFPI compiler (gcc, cc1plus, ...) needs _dl_find_object
+    # from GLIBC_2.35; there is no 2.35 sysroot, so build against 2.34 and pin here.
+    - __glibc >=2.35  # [linux]
     - numactl
     - libhwloc
+    - libexpat  # no run_exports; needed by the bundled SFPI riscv-tt-elf-gdb
     - libzlib
     - mpfr
     - gmp
@@ -49,6 +55,19 @@ requirements:
     - networkx
     - pytorch
     - python-graphviz
+    - pyyaml
+    - click
+    - pandas
+    - seaborn
+    - ml_dtypes
+    - pydantic  # tt-run entry point (ttnn/distributed/ttrun.py)
+
+test:
+  commands:
+    - test -f $PREFIX/lib/libtt_metal.so
+    - test -f $PREFIX/lib/_ttnn.so
+    - test -f $PREFIX/lib/_ttnncpp.so
+    - python -c "import importlib.metadata as m; m.distribution('ttnn')"
 
 about:
   home: https://github.com/tenstorrent/tt-metal

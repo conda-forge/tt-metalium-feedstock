@@ -18,6 +18,8 @@ cmake \
   -B $SRC_DIR/build \
   -DCMAKE_BUILD_TYPE=Release \
   -DENABLE_DISTRIBUTED=OFF \
+  -DTT_BUILD_TRACY_WASM_VIEWER=OFF \
+  -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF \
   -DCMAKE_SKIP_INSTALL_RPATH=ON
 
 cmake --build $SRC_DIR/build --parallel $NUM_PROCS
@@ -38,13 +40,19 @@ ls $SRC_DIR/build/lib/ || true
 echo "THREE"
 ls $SRC_DIR/build/lib64/ || true
 
-cp $PREFIX/lib/_ttnn.so $SRC_DIR/build/lib/_ttnn.so || true
-cp $PREFIX/lib/_ttnn.so $SRC_DIR/build/lib64/_ttnn.so || true
-cp $PREFIX/lib/libtt_metal.so $SRC_DIR/build/lib/libtt_metal.so || true
-cp $PREFIX/lib/libtt_metal.so $SRC_DIR/build/lib64/libtt_metal.so || true
-cp $PREFIX/lib/libdevice.so $SRC_DIR/build/lib/libdevice.so || true
-cp $PREFIX/lib/libdevice.so $SRC_DIR/build/lib64/libdevice.so || true
+# setup.py (TT_FROM_PRECOMPILED_DIR mode) picks these up from build/lib or
+# build/lib64, depending on the build host's distro.
+for pattern in _ttnn.so _ttnncpp.so libtt_metal.so "libtt-umd.so*" libtt_stl.so "libtracy.so*"; do
+  for f in $PREFIX/lib/$pattern; do
+    [ -e "$f" ] || continue
+    cp -P "$f" $SRC_DIR/build/lib/
+    cp -P "$f" $SRC_DIR/build/lib64/
+  done
+done
 
 echo "Starting pip install"
+
+# The release tarball has no .git, so setuptools_scm cannot derive the version
+export SETUPTOOLS_SCM_PRETEND_VERSION=$PKG_VERSION
 
 pip install --no-deps $SRC_DIR
