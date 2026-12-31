@@ -55,6 +55,13 @@ requirements:
     - seaborn
     - ml_dtypes
 
+test:
+  commands:
+    - test -f $PREFIX/lib/libtt_metal.so
+    - test -f $PREFIX/lib/_ttnn.so
+    - test -f $PREFIX/lib/_ttnncpp.so
+    - python -c "import importlib.metadata as m; m.distribution('ttnn')"
+
 about:
   home: https://github.com/tenstorrent/tt-metal
   summary: 'Simple, fast, extensible runtime libraries for Tenstorrent Hardware'
