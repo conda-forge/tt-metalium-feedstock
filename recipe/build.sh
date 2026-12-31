@@ -52,4 +52,7 @@ done
 
 echo "Starting pip install"
 
+# The release tarball has no .git, so setuptools_scm cannot derive the version
+export SETUPTOOLS_SCM_PRETEND_VERSION=$PKG_VERSION
+
 pip install --no-deps $SRC_DIR

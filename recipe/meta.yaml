@@ -26,7 +26,8 @@ requirements:
     - python
     - pip
     - wheel
-    - setuptools
+    - setuptools <81  # setup.py uses Extension as a dict key; pyproject pins 80.10.2
+    - setuptools-scm
     - numactl
     - libhwloc
     - mpc
